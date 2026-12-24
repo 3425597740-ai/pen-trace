@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfbfa">
+<meta name="description" content="只看见笔杆，怎么猜出「乔迁快乐」？对照视频、书写声和估算笔迹，读懂镜头外的四个字。">
+<title>画外的笔迹 · 乔迁快乐</title>
+<link rel="icon" href="nib.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.5 4.63c0-1.23 1.2-1.86 2.26-1.24l12 7.35c1 .6 1 1.92 0 2.52l-12 7.35c-1.05.62-2.26-.01-2.26-1.24z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="5" height="16" rx="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.6a5 5 0 0 1 0 6.8M18.5 5.6a9 9 0 0 1 0 12.8"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="4.2"/></symbol>
+<symbol id="slow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.5M3.5 5l2-2M18.5 3l2 2"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3.7 10A8.5 8.5 0 1 1 5 17M3.6 4v6h6"/></symbol>
+</svg>
+<header>
+  <div class="container top">
+    <a class="brand" href="#replay"><img src="nib.svg" width="38" height="38" alt="">画外的笔迹</a>
+    <nav aria-label="页面章节">
+      <a href="#replay" aria-current="location">视频回放</a>
+      <a href="#letters">逐字解读</a>
+      <a href="#method">推断过程</a>
+    </nav>
+    <button id="size" aria-label="大字模式" aria-pressed="false"><span class="aa" aria-hidden="true">A<span>+</span></span><span id="sizeText">大字模式</span></button>
+  </div>
+</header>
+<main>
+  <section class="container hero" id="replay" aria-labelledby="title">
+    <div class="intro">
+      <div class="eyebrow">笔尖没入镜，怎么认出这四个字？</div>
+      <h1 id="title"><img src="title.png" alt="乔迁快乐"><span class="seal" aria-hidden="true">手<br>书</span></h1>
+      <p>我跟着笔杆上的黑圈估算笔尖的位置，再听纸上的摩擦声，分辨什么时候抬笔。最有辨识度的是第二个字，<strong>「千」下面托着一个走之底</strong>，合起来就是「迁」。</p>
+      <div class="actions">
+        <button class="primary" id="all"><svg class="icon"><use href="#play"/></svg><span>播放全过程</span></button>
+        <button class="secondary" id="slowAll" aria-pressed="false"><svg class="icon"><use href="#slow"/></svg><span>半速慢放</span></button>
+      </div>
+    </div>
+    <div class="player-wrapper">
+      <div id="player" class="player">
+        <video id="video" preload="auto" playsinline webkit-playsinline poster="frame.jpg" data-src="writing.mp4" aria-label="从原视频裁出的书写区域，原声为书写和周围的环境声"></video>
+        <img id="poster" src="frame.jpg" alt="">
+        <canvas id="tracking" width="1120" height="630" aria-hidden="true"></canvas>
+        <div id="live" aria-hidden="true" hidden><span class="paper"></span><span class="live-caption"></span></div>
+        <button class="glass" id="lens" aria-pressed="true"><svg class="icon"><use href="#focus"/></svg><span>圆环特写</span></button>
+        <div class="controls">
+          <button id="toggle" aria-label="播放"><svg class="icon"><use href="#play"/></svg></button>
+          <output class="clock" id="time">0:00</output>
+          <input type="range" min="0" max="12.48" step=".005" id="position" value="0" aria-label="视频进度">
+          <output class="clock" id="total">0:12</output>
+          <button id="rate" aria-label="切换播放速度">1×</button>
+          <button id="volume" aria-label="静音"><svg class="icon"><use href="#sound"/></svg></button>
+          <button id="full" aria-label="全屏"><svg class="icon"><use href="#expand"/></svg></button>
+        </div>
+      </div>
+      <div id="error" role="alert" hidden>视频未能播放。你仍可拖动进度条查看估算笔迹。</div>
+    </div>
+  </section>
+  <section class="container letters" id="letters" aria-labelledby="lettertitle">
+    <div class="section-heading">
+      <h2 id="lettertitle">逐字解读</h2>
+      <div class="legend"><svg width="29" height="17" viewBox="0 0 29 17" aria-hidden="true"><path d="M2 12C7 11 17 0 15 5S5 18 15 12Q23 7 27 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>蓝线是估算笔迹</div>
+      <span class="hint">点选单字，半速回放对应片段</span>
+    </div>
+    <div class="glyphs">
+      <button class="word" data-i="0" aria-label="半速回放乔字" aria-pressed="false">
+        <span class="wordtop"><span class="paper"></span><span class="wordinfo"><b>乔</b><span class="clip-time">1.5 – 3.2 秒</span><span class="mini"><svg class="icon"><use href="#play"/></svg></span></span></span>
+        <span class="explain">上半部的撇和捺向两边展开，像「夭」。下方又分出一撇一竖，合起来像「乔」。</span>
+      </button>
+      <button class="word" data-i="1" aria-label="半速回放迁字" aria-pressed="false">
+        <span class="wordtop"><span class="paper"></span><span class="wordinfo"><b>迁</b><span class="clip-time">3.6 – 5.5 秒</span><span class="mini"><svg class="icon"><use href="#play"/></svg></span></span></span>
+        <span class="explain">左边几次转折后，一笔向右托住整个字。右边的撇、横、竖组成「千」，加上走之底就是「迁」。</span>
+      </button>
+      <button class="word" data-i="2" aria-label="半速回放快字" aria-pressed="false">
+        <span class="wordtop"><span class="paper"></span><span class="wordinfo"><b>快</b><span class="clip-time">6.4 – 8.5 秒</span><span class="mini"><svg class="icon"><use href="#play"/></svg></span></span></span>
+        <span class="explain">左边两笔短，一笔长，像竖心旁。右边先有横折，随后撇、捺分开，像「夬」。</span>
+      </button>
+      <button class="word" data-i="3" aria-label="半速回放乐字" aria-pressed="false">
+        <span class="wordtop"><span class="paper"></span><span class="wordinfo"><b>乐</b><span class="clip-time">9.0 – 10.4 秒</span><span class="mini"><svg class="icon"><use href="#play"/></svg></span></span></span>
+        <span class="explain">开头一撇接着竖折，中间有一笔向下，最后两笔分落左右。这是「乐」最明显的特征。</span>
+      </button>
+    </div>
+    <div id="status" role="status" aria-live="polite" class="sr"></div>
+  </section>
+  <section class="container method" id="method" aria-labelledby="methodtitle">
+    <h2 id="methodtitle">从笔杆到笔尖</h2>
+    <div class="row lever-row" id="lever">
+      <div class="prose">
+        <h3 id="lever-title">把笔想成一根杠杆</h3>
+        <p>先让握笔的手停在原处，只转动笔杆。这时，握笔处就像杠杆的支点。<strong>笔尾往左摆，笔尖就往右摆。</strong>离支点越远，摆过的距离越长。</p>
+        <p>假设笔尾离支点 <span>8 厘米</span>，笔尖离支点 <span>4 厘米</span>。笔尾向左摆 <span>2 厘米</span>，笔尖就会向右摆 <span>1 厘米</span>。</p>
+        <p>写字时，<strong>手也会带着整支笔移动。</strong>保持刚才的角度，手再往左移 <span>2 厘米</span>，笔尖就到了起点左边 <span>1 厘米</span>。</p>
+        <p class="lever-guide">从「只转笔」切到「转笔加移手」，看笔尖怎么越过虚线。</p>
+      </div>
+      <figure class="lever" aria-labelledby="lever-title">
+        <div class="lever-panel">
+          <div class="lever-presets" role="group" aria-label="切换杠杆示例">
+            <button type="button" data-pose="-2,0" aria-pressed="true">只转笔</button>
+            <button type="button" data-pose="0,-2" aria-pressed="false">只移手</button>
+            <button type="button" data-pose="-2,-2" aria-pressed="false">转笔加移手</button>
+          </div>
+          <div class="lever-plot">
+            <svg viewBox="0 0 500 276" aria-hidden="true" class="lever-drawing">
+              <defs>
+                <linearGradient id="barrel" x1="0" x2="1">
+                  <stop stop-color="#b8c9df"/><stop offset=".26" stop-color="#f5faff"/><stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#b7c7db"/>
+                </linearGradient>
+                <linearGradient id="cap" x1="0" x2="1">
+                  <stop stop-color="#293d66"/><stop offset=".35" stop-color="#586f97"/><stop offset="1" stop-color="#152946"/>
+                </linearGradient>
+                <g id="lever-shape">
+                  <rect x="-9" y="-144" width="18" height="189" rx="5"/>
+                  <path d="M-8 45H8L2 65H-2Z M0 65V72"/>
+                </g>
+              </defs>
+              <path d="M250 7V269" stroke="#879ab4" stroke-dasharray="4 5" stroke-width="1.8"/>
+              <g transform="translate(250 174)" fill="#e5ecf7" fill-opacity=".62" stroke="#a5b5cf" stroke-width="1.5" stroke-dasharray="4 4">
+                <use href="#lever-shape"/>
+              </g>
+              <g stroke-linecap="round" fill="none">
+                <path id="tail-arc" stroke="#4773d8" stroke-opacity=".55" stroke-width="3.5"/>
+                <path id="tip-arc" stroke="#2055c7" stroke-opacity=".76" stroke-width="4"/>
+                <path id="hand-track" stroke="#c45b35" stroke-width="3.5"/>
+              </g>
+              <g id="lever-pen">
+                <use href="#lever-shape" fill="url(#barrel)" stroke="#4e6586" stroke-width="1.5"/>
+                <rect x="-10" y="-144" width="20" height="52" rx="4" fill="url(#cap)"/>
+                <path d="M-10-104H10" stroke="#101d36" stroke-width="4"/>
+                <path d="M-6-134V-114" stroke="#fbfdff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M-8 45H8L2 65H-2Z" fill="#7488a3"/>
+                <path d="M0 63V72" stroke="#132a4b" stroke-width="3.5"/>
+                <g stroke="white" stroke-width="2.5" fill="#2055c7">
+                  <circle cy="-144" r="6.8"/>
+                  <circle cy="72" r="7"/>
+                  <circle r="14" fill="#fff" stroke="#c45b35"/>
+                  <circle r="8.2" fill="#c45b35" stroke="none"/>
+                </g>
+              </g>
+            </svg>
+            <div class="measure" id="tail-offset"><span>笔尾</span><b></b></div>
+            <div class="measure" id="grip-offset"><span>握笔处</span><b></b></div>
+            <div class="measure" id="tip-offset"><span>笔尖</span><b></b></div>
+          </div>
+          <div class="lever-inputs">
+            <label for="swing">摆动笔尾</label>
+            <input id="swing" type="range" min="-4" max="4" step=".2" value="-2" aria-label="笔尾相对握笔处的横向摆动">
+            <output for="swing" id="swing-value"></output>
+            <label for="shift">平移手部</label>
+            <input id="shift" type="range" min="-3" max="3" step=".1" value="0" aria-label="手部水平移动">
+            <output for="shift" id="shift-value"></output>
+          </div>
+          <div id="lever-status" class="sr" role="status" aria-live="polite"></div>
+        </div>
+        <figcaption>虚线标出起点。图中数值仅用于演示水平位移。</figcaption>
+      </figure>
+    </div>
+    <div class="row">
+      <div class="prose">
+        <h3>握笔处也在动，怎样找到笔尖？</h3>
+        <p>我先用画面里的键盘作参照，减小镜头晃动的影响。接着逐帧跟踪<strong>黑圈的位置和笔杆的方向</strong>。即使手在移动，我也能从黑圈出发，沿着笔杆往笔尖的方向延伸。</p>
+        <p>还要知道沿这个方向延伸多远。把两帧里的笔杆都转到竖直，可以看出黑圈有时弯，有时接近平直。我用弧度估计笔杆朝镜头倾斜了多少，结合笔帽在画面里的长度，推算黑圈到笔尖的距离。</p>
+        <p>每一帧都能估出一个笔尖位置。按时间把这些点连起来，就有了笔尖的运动轨迹。</p>
+      </div>
+      <figure class="pair">
+        <div class="crops">
+          <div><img src="ring93.webp" alt="1.55 秒时的黑圈，中间明显向下弯曲" width="460" height="285"><span>1.55 秒<span>弧度较大</span></span></div>
+          <div><img src="ring592.webp" alt="9.85 秒时的黑圈，接近一条直线" width="460" height="285"><span>9.85 秒<span>接近平直</span></span></div>
+        </div>
+        <figcaption>同一支笔的两个瞬间，虚线供比较弧度。</figcaption>
+      </figure>
+    </div>
+    <div class="row">
+      <div class="prose">
+        <h3>听一听，什么时候抬了笔？</h3>
+        <p>笔尖离开纸面，笔杆还会继续动。如果把这些动作也连进去，字里就会多出几道线。</p>
+        <p>以「迁」为例。约 4.5 秒，长长的一捺结束，书写声随之减弱。到 4.8 秒左右，笔回到上方写「千」。我把中间的移动当作抬笔，留出空白。</p>
+      </div>
+      <figure class="sound-stage">
+        <div class="audhead"><button id="listen" class="soundplay"><svg class="icon"><use href="#play"/></svg><span>听「迁」的原声</span></button><output id="exampleTime">3.40 秒</output></div>
+        <div class="audbody">
+          <div class="paper" id="sample"></div>
+          <div class="audright">
+            <div id="soundchart">
+              <canvas id="waveform" aria-hidden="true"></canvas>
+              <span class="needle"></span>
+              <input aria-label="拖动回听迁字片段" type="range" id="listenSeek" min="3.4" max="5.65" step=".005" value="3.4">
+            </div>
+            <div class="ruler"><span>3.4 秒</span><span>5.65 秒</span></div>
+          </div>
+        </div>
+        <figcaption><span class="key"></span>推测落笔<span class="key silent"></span>推测抬笔<span class="note">波形表示原声强弱</span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="container closing">
+    <div class="closing-mark" aria-hidden="true">迁</div>
+    <div><h2>「迁」是认出整句的关键</h2>
+    <p>认出「迁」以后，我再看第一个字。上面像「夭」，下面多出一撇一竖，正好是「乔」。两个字连起来是「乔迁」，常用来祝贺搬家。后两个字的笔画又和「快」「乐」吻合，所以我猜是<strong>「乔迁快乐」</strong>。你也确认了这四个字。</p>
+    </div>
+  </section>
+</main>
+<footer><div class="container"><p>蓝色笔迹来自视频估算。笔尖在画面外，笔画的起止和位置都可能有偏差。</p><a href="#replay">回到视频</a></div></footer>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
